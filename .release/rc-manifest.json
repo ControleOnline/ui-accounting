@@ -1,20 +1,26 @@
 {
-  "version": "1.0.20",
+  "version": "1.0.21",
   "rc": 1,
-  "branch": "rc/1.0.20-rc.1",
-  "baseMaster": "9f7feb213ca1a8456a2f8a8e52a25eb04ca43ea1",
-  "baseTag": "v1.0.19",
+  "branch": "rc/1.0.21-rc.1",
+  "baseMaster": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
+  "baseTag": "v1.0.20",
   "tasks": [
-    1761
+    13
   ],
-  "taskRepository": "ControleOnline/app-community",
+  "taskRepository": "ControleOnline/ui-accounting",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-accounting": "849371546db64a31935015ebae839ddefdea13a6"
+    "ControleOnline/ui-accounting": "9f834fd14bb05e4d239a289a321e27451e58c4be"
+  },
+  "taskCommits": {
+    "13": {
+      "source": "d15925ae18b789d58a5f47451d91d2e6e3cd9529",
+      "picked": "9f834fd14bb05e4d239a289a321e27451e58c4be"
+    }
   },
   "sources": {
-    "versão de produção v1.0.19": "6147e01a13dc4a22077b47eb18b6b485d5abaae7",
+    "master": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
     "staging": "e5cf71de3ff954613b31315bd5c71b1e5c0aa163",
-    "dev": "5aa079e8414cc50a0cacf178c44a0e2c51aaaf31"
+    "dev": "4295bd5ffd5d55cbdddb035392d9ff9e7ed7264f"
   }
 }
