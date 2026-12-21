@@ -1,0 +1,26 @@
+{
+  "version": "1.0.21",
+  "rc": 1,
+  "branch": "rc/1.0.21-rc.1",
+  "baseMaster": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
+  "baseTag": "v1.0.20",
+  "tasks": [
+    13
+  ],
+  "taskRepository": "ControleOnline/ui-accounting",
+  "frozen": true,
+  "repositories": {
+    "ControleOnline/ui-accounting": "9f834fd14bb05e4d239a289a321e27451e58c4be"
+  },
+  "taskCommits": {
+    "13": {
+      "source": "d15925ae18b789d58a5f47451d91d2e6e3cd9529",
+      "picked": "9f834fd14bb05e4d239a289a321e27451e58c4be"
+    }
+  },
+  "sources": {
+    "master": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
+    "staging": "e5cf71de3ff954613b31315bd5c71b1e5c0aa163",
+    "dev": "4295bd5ffd5d55cbdddb035392d9ff9e7ed7264f"
+  }
+}
