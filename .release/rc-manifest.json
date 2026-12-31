@@ -1,26 +1,21 @@
 {
-  "version": "1.0.21",
+  "version": "1.0.22",
   "rc": 1,
-  "branch": "rc/1.0.21-rc.1",
-  "baseMaster": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
-  "baseTag": "v1.0.20",
+  "branch": "rc/1.0.22-rc.1",
+  "baseMaster": "ea9b147aa90c0cbbf593f0e9ad97eed30e4fe4bc",
+  "baseTag": "v1.0.21",
   "tasks": [
-    13
+    17
   ],
   "taskRepository": "ControleOnline/ui-accounting",
   "frozen": true,
   "repositories": {
-    "ControleOnline/ui-accounting": "9f834fd14bb05e4d239a289a321e27451e58c4be"
-  },
-  "taskCommits": {
-    "13": {
-      "source": "d15925ae18b789d58a5f47451d91d2e6e3cd9529",
-      "picked": "9f834fd14bb05e4d239a289a321e27451e58c4be"
-    }
+    "ControleOnline/ui-accounting": "84b11e927083ae9b880cade11cae3f232a2ea2d3"
   },
   "sources": {
-    "master": "3f0e8cb01285ac1fef887ae3320937d36684f4f7",
-    "staging": "e5cf71de3ff954613b31315bd5c71b1e5c0aa163",
-    "dev": "4295bd5ffd5d55cbdddb035392d9ff9e7ed7264f"
-  }
+    "master": "ea9b147aa90c0cbbf593f0e9ad97eed30e4fe4bc",
+    "staging": "c92f1cb388121c5c37a91a2001498041e3d163ab",
+    "dev": "84b11e927083ae9b880cade11cae3f232a2ea2d3"
+  },
+  "validation": "Publicada por ordem do Kim (31/12). A Design/UX da tela #17 na tela renderizada ainda está pendente. Os testes da tela ainda não rodaram em CI."
 }
