@@ -7,18 +7,13 @@ import { Button, ListState, styles, usePurchasePalette } from '../components/pur
 import {
   INVOICES_PAGE_SIZE,
   STATUS_FILTERS,
-  filterInvoiceIds,
   formatMoney,
-  groupByInvoice,
   idOf,
   invoiceDate,
-  invoiceTotal,
-  pageOf,
-  summarizeItems,
-  supplierName,
+  progressOf,
 } from '../domain/purchaseReconciliation';
 import { purchaseText as tt } from '../domain/purchaseTexts';
-import { listCompanyItems, listInvoicesByIds } from '../services/purchaseReconciliationApi';
+import { listPurchaseInvoices } from '../services/purchaseReconciliationApi';
 
 const capitalize = value => value.charAt(0).toUpperCase() + value.slice(1);
 
@@ -33,7 +28,7 @@ export default function PurchaseInvoicesPage() {
   const [status, setStatus] = useState('all');
   const [supplier, setSupplier] = useState(null);
   const [page, setPage] = useState(1);
-  const [data, setData] = useState({ invoices: [], groups: {}, count: 0 });
+  const [data, setData] = useState({ invoices: [], count: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const request = useRef(0);
@@ -44,13 +39,12 @@ export default function PurchaseInvoicesPage() {
     setLoading(true);
     setError('');
     try {
-      const items = await listCompanyItems(companyId);
-      const ids = filterInvoiceIds(items, { status, supplierId: supplier?.id });
+      const result = await listPurchaseInvoices(companyId, { status, supplierId: supplier?.id, page });
+      if (current !== request.current) return;
       // Confirmations can empty the last page of a filter.
-      const last = Math.max(1, Math.ceil(ids.length / INVOICES_PAGE_SIZE));
+      const last = Math.max(1, Math.ceil(result.count / INVOICES_PAGE_SIZE));
       if (page > last) { setPage(last); return; }
-      const invoices = await listInvoicesByIds(pageOf(ids, page));
-      if (current === request.current) setData({ invoices, groups: groupByInvoice(items), count: ids.length });
+      setData(result);
     } catch (failure) {
       if (current === request.current) setError(failure?.message || String(failure));
     } finally {
@@ -64,8 +58,8 @@ export default function PurchaseInvoicesPage() {
   const muted = { color: palette.textSecondary };
 
   const renderInvoice = ({ item: invoice }) => {
-    const summary = summarizeItems(data.groups[idOf(invoice)] || []);
-    const name = supplierName(invoice) || tt('unknownSupplier');
+    const summary = progressOf(invoice);
+    const name = invoice.supplierName || tt('unknownSupplier');
     return (
       <Pressable
         accessibilityRole="button"
@@ -74,15 +68,15 @@ export default function PurchaseInvoicesPage() {
       >
         <View style={[styles.row, styles.between]}>
           <Text style={[styles.title, { color: palette.text }]}>{name}</Text>
-          <Text style={[styles.title, { color: palette.text }]}>{formatMoney(invoiceTotal(invoice))}</Text>
+          <Text style={[styles.title, { color: palette.text }]}>{formatMoney(invoice.invoiceTotal)}</Text>
         </View>
         <Text style={muted}>{[tt('invoiceNumber', { number: invoice.invoiceNumber }), invoiceDate(invoice)].filter(Boolean).join(' · ')}</Text>
         <Text style={{ color: summary.status === 'confirmed' ? palette.success : palette.warning }}>
           {`${tt(`invoice${capitalize(summary.status)}`)} · ${tt('progress', summary)}`}
         </Text>
-        {!supplier && idOf(invoice.provider) > 0 && (
+        {!supplier && invoice.supplierId > 0 && (
           <View style={styles.row}>
-            <Button label={tt('onlySupplier')} palette={palette} onPress={() => { setSupplier({ id: idOf(invoice.provider), name }); setPage(1); }} />
+            <Button label={tt('onlySupplier')} palette={palette} onPress={() => { setSupplier({ id: invoice.supplierId, name }); setPage(1); }} />
           </View>
         )}
       </Pressable>

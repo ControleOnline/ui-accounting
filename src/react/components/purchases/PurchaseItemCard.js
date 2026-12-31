@@ -6,7 +6,7 @@ import { purchaseText as tt } from '../../domain/purchaseTexts';
 import { listCandidates, searchProducts } from '../../services/purchaseReconciliationApi';
 
 /** One NF-e item: suggested product, one-click confirm, another product or a new one. */
-export default function PurchaseItemCard({ item, productName, companyId, palette, busy, onConfirm }) {
+export default function PurchaseItemCard({ item, companyId, palette, busy, onConfirm }) {
   const [mode, setMode] = useState('');
   const [text, setText] = useState('');
   const [options, setOptions] = useState([]);
@@ -54,11 +54,17 @@ export default function PurchaseItemCard({ item, productName, companyId, palette
       </Text>
       <Text style={muted}>{tt(confirmed ? 'appliedCost' : 'paidCost', { cost: formatMoney(item.unitCost) })}</Text>
 
-      {confirmed && !!productName && <Text style={{ color: palette.text }}>{tt('linkedProduct', { name: productName })}</Text>}
+      {confirmed && !!item.productName && <Text style={{ color: palette.text }}>{tt('linkedProduct', { name: item.productName })}</Text>}
       {!!suggestion && (
         <Text style={{ color: palette.text }}>
           {`${tt('suggestion', { name: suggestion.name })} (${tt(suggestion.source === 'ean' ? 'sourceEan' : 'sourceName')})`}
         </Text>
+      )}
+
+      {confirmed && mode === '' && (
+        <View style={styles.row}>
+          <Button label={tt('changeProduct')} disabled={busy} palette={palette} onPress={openPicker} />
+        </View>
       )}
 
       {!confirmed && mode === '' && (
@@ -77,7 +83,7 @@ export default function PurchaseItemCard({ item, productName, companyId, palette
         </View>
       )}
 
-      {!confirmed && mode === 'pick' && (
+      {mode === 'pick' && (
         <View style={{ gap: 6 }}>
           <View style={styles.row}>
             <TextInput value={text} onChangeText={setText} onSubmitEditing={search} placeholder={tt('searchPlaceholder')}
@@ -91,7 +97,7 @@ export default function PurchaseItemCard({ item, productName, companyId, palette
           {!searching && options.map(option => (
             <View key={option.id} style={[styles.row, styles.between]}>
               <Text style={{ color: palette.text, flexShrink: 1 }}>{option.name}</Text>
-              <Button label={tt('confirm')} disabled={busy} palette={palette} onPress={() => onConfirm(item, { productId: option.id })} />
+              <Button label={tt('confirm')} disabled={busy} palette={palette} onPress={() => { setMode(''); onConfirm(item, { productId: option.id }); }} />
             </View>
           ))}
         </View>

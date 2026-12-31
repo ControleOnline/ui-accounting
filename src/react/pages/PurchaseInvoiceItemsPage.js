@@ -9,18 +9,14 @@ import {
   formatMoney,
   idOf,
   invoiceDate,
-  invoiceTotal,
   isLastOpenItem,
-  summarizeItems,
-  supplierName,
+  progressOf,
 } from '../domain/purchaseReconciliation';
 import { purchaseText as tt } from '../domain/purchaseTexts';
 import {
   confirmItem,
-  getInvoice,
-  getPurchaseOrder,
+  getPurchaseInvoice,
   listInvoiceItems,
-  listProductsByIds,
 } from '../services/purchaseReconciliationApi';
 
 /** Items of one purchase NF-e and their reconciliation with ERP products (ui-accounting#17). */
@@ -32,7 +28,7 @@ export default function PurchaseInvoiceItemsPage() {
   const { currentCompany } = useStore('people').getters;
   const companyId = idOf(currentCompany);
 
-  const [data, setData] = useState({ invoice: null, items: [], names: {}, orderId: 0 });
+  const [data, setData] = useState({ invoice: null, items: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState(null);
@@ -44,21 +40,14 @@ export default function PurchaseInvoiceItemsPage() {
     if (!silent) setLoading(true);
     setError('');
     try {
-      const [invoice, items] = await Promise.all([getInvoice(invoiceId), listInvoiceItems(invoiceId)]);
-      const ids = [...new Set(items.map(item => idOf(item.product)).filter(Boolean))];
-      // The order link and product names are extras: their failure does not hide the items.
-      const [products, order] = await Promise.all([
-        listProductsByIds(ids).catch(() => []),
-        ids.length ? getPurchaseOrder(idOf(invoice.company) || companyId, invoice).catch(() => null) : null,
-      ]);
-      const names = Object.fromEntries(products.map(product => [idOf(product), product.product]));
-      setData(previous => ({ invoice, items, names, orderId: idOf(order) || (silent ? previous.orderId : 0) }));
+      const [invoice, items] = await Promise.all([getPurchaseInvoice(invoiceId), listInvoiceItems(invoiceId)]);
+      setData({ invoice, items });
     } catch (failure) {
       setError(failure?.message || String(failure));
     } finally {
       setLoading(false);
     }
-  }, [invoiceId, companyId]);
+  }, [invoiceId]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -70,7 +59,6 @@ export default function PurchaseInvoiceItemsPage() {
     try {
       const result = await confirmItem(item.id, { ...choice, received: received && isLastOpenItem(data.items, item) });
       const order = idOf(result?.order);
-      if (order) setData(previous => ({ ...previous, orderId: order }));
       setMessage({ text: order ? tt('orderCreated', { order }) : tt('confirmed') });
       await load(true);
     } catch (failure) {
@@ -81,16 +69,17 @@ export default function PurchaseInvoiceItemsPage() {
     }
   };
 
-  const { invoice, items, names, orderId } = data;
-  const summary = summarizeItems(items);
+  const { invoice, items } = data;
+  const orderId = idOf(invoice?.purchaseOrderId);
+  const summary = progressOf(invoice);
   const muted = { color: palette.textSecondary };
   const ready = !loading && !error;
 
   const header = ready && invoice ? (
     <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]}>
-      <Text style={[styles.title, { color: palette.text }]}>{supplierName(invoice) || tt('unknownSupplier')}</Text>
+      <Text style={[styles.title, { color: palette.text }]}>{invoice.supplierName || tt('unknownSupplier')}</Text>
       <Text style={muted}>
-        {[tt('invoiceNumber', { number: invoice.invoiceNumber }), invoiceDate(invoice), formatMoney(invoiceTotal(invoice))].filter(Boolean).join(' · ')}
+        {[tt('invoiceNumber', { number: invoice.invoiceNumber }), invoiceDate(invoice), formatMoney(invoice.invoiceTotal)].filter(Boolean).join(' · ')}
       </Text>
       <Text style={{ color: palette.text }}>{tt('progress', summary)}</Text>
       {summary.open > 0 && (
@@ -120,7 +109,7 @@ export default function PurchaseInvoiceItemsPage() {
         ListHeaderComponent={header}
         ListEmptyComponent={<ListState loading={loading} error={error} onRetry={() => load()} palette={palette} />}
         renderItem={({ item }) => (
-          <PurchaseItemCard item={item} productName={names[idOf(item.product)]} companyId={idOf(item.company) || companyId}
+          <PurchaseItemCard item={item} companyId={idOf(item.company) || companyId}
             palette={palette} busy={busy} onConfirm={confirm} />
         )}
       />

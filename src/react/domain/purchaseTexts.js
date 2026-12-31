@@ -38,6 +38,7 @@ export const PURCHASE_TEXTS = {
   paidCost: 'Custo pago por unidade: {cost}',
   confirm: 'Confirmar',
   chooseOther: 'Escolher outro produto',
+  changeProduct: 'Trocar produto',
   createProduct: 'Criar produto',
   createConfirm: 'Criar o produto "{name}" a partir deste item?',
   cancel: 'Cancelar',

@@ -13,6 +13,7 @@ test('both purchase screens are registered routes', () => {
 test('the screens use the reconciliation endpoints of api-platform-accounting', () => {
   const service = read('services/purchaseReconciliationApi.js');
   assert.match(service, /'\/invoice_tax_items'/);
+  assert.match(service, /'\/invoice_taxes\/purchases'/);
   assert.match(service, /\/invoice_tax_items\/\$\{itemId\}\/candidates/);
   assert.match(service, /\/invoice_tax_items\/\$\{itemId\}\/confirm/);
   const card = read('components/purchases/PurchaseItemCard.js');
