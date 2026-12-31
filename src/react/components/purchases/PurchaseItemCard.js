@@ -14,8 +14,10 @@ export default function PurchaseItemCard({ item, companyId, palette, busy, onCon
   const [error, setError] = useState('');
   const suggestion = suggestedProduct(item);
   const confirmed = item.matchStatus === 'confirmed';
+  const supply = item.matchStatus === 'supply';
+  const open = !confirmed && !supply;
   const muted = { color: palette.textSecondary };
-  const statusKey = confirmed ? 'itemConfirmed' : item.matchStatus === 'suggested' ? 'itemSuggested' : 'itemPending';
+  const statusKey = confirmed ? 'itemConfirmed' : supply ? 'itemSupply' : item.matchStatus === 'suggested' ? 'itemSuggested' : 'itemPending';
 
   const loadOptions = async loader => {
     setSearching(true);
@@ -44,7 +46,7 @@ export default function PurchaseItemCard({ item, companyId, palette, busy, onCon
     <View style={[styles.card, { borderColor: palette.border, backgroundColor: palette.surface }]}>
       <View style={[styles.row, styles.between]}>
         <Text style={[styles.title, { color: palette.text, flexShrink: 1 }]}>{item.description}</Text>
-        <Text style={{ color: confirmed ? palette.success : palette.warning }}>{tt(statusKey)}</Text>
+        <Text style={{ color: open ? palette.warning : palette.success }}>{tt(statusKey)}</Text>
       </View>
       <Text style={muted}>
         {[tt('code', { code: item.supplierCode }), item.ean && tt('ean', { ean: item.ean }), item.ncm && tt('ncm', { ncm: item.ncm })].filter(Boolean).join(' · ')}
@@ -61,21 +63,30 @@ export default function PurchaseItemCard({ item, companyId, palette, busy, onCon
         </Text>
       )}
 
-      {confirmed && mode === '' && (
+      {!open && mode === '' && (
         <View style={styles.row}>
           <Button label={tt('changeProduct')} disabled={busy} palette={palette} onPress={openPicker} />
         </View>
       )}
 
-      {!confirmed && mode === '' && (
+      {open && mode === '' && (
         <View style={styles.row}>
           {!!suggestion && <Button label={tt('confirm')} primary disabled={busy} palette={palette} onPress={() => onConfirm(item, { productId: suggestion.id })} />}
           <Button label={tt('chooseOther')} disabled={busy} palette={palette} onPress={openPicker} />
           <Button label={tt('createProduct')} disabled={busy} palette={palette} onPress={() => setMode('create')} />
+          <Button label={tt('markSupply')} disabled={busy} palette={palette} onPress={() => setMode('supply')} />
         </View>
       )}
 
-      {!confirmed && mode === 'create' && (
+      {open && mode === 'supply' && (
+        <View style={styles.row}>
+          <Text style={{ color: palette.text }}>{tt('supplyConfirm', { name: item.description })}</Text>
+          <Button label={tt('markSupply')} primary disabled={busy} palette={palette} onPress={() => { setMode(''); onConfirm(item, { supply: true }); }} />
+          <Button label={tt('cancel')} palette={palette} onPress={() => setMode('')} />
+        </View>
+      )}
+
+      {open && mode === 'create' && (
         <View style={styles.row}>
           <Text style={{ color: palette.text }}>{tt('createConfirm', { name: item.description })}</Text>
           <Button label={tt('createProduct')} primary disabled={busy} palette={palette} onPress={() => onConfirm(item, { createProduct: true })} />

@@ -59,7 +59,9 @@ export default function PurchaseInvoiceItemsPage() {
     try {
       const result = await confirmItem(item.id, { ...choice, received: received && isLastOpenItem(data.items, item) });
       const order = idOf(result?.order);
-      setMessage({ text: order ? tt('orderCreated', { order }) : tt('confirmed') });
+      const done = choice.supply ? tt('supplyMarked') : order ? tt('orderCreated', { order }) : tt('confirmed');
+      // The API confirms the item and tells when the barcode was left out (it belongs to another product).
+      setMessage({ text: [done, result?.warning].filter(Boolean).join('. ') });
       await load(true);
     } catch (failure) {
       setMessage({ failed: true, text: failure?.message || String(failure) });

@@ -28,7 +28,9 @@ export const purchaseFilters = (companyId, { status = 'all', supplierId = 0 } = 
 
 /** Progress of a NF-e from the reconciliation counters sent by the API. */
 export const progressOf = invoice => {
-  const { total = 0, confirmed = 0, status = 'pending' } = invoice?.reconciliation || {};
+  const { total = 0, confirmed: linked = 0, supply = 0, status = 'pending' } = invoice?.reconciliation || {};
+  // A supply needs no product: it counts as reconciled.
+  const confirmed = linked + supply;
   return { total, confirmed, open: total - confirmed, status };
 };
 
@@ -51,11 +53,16 @@ export const suggestedProduct = item =>
   (item?.matchStatus === 'suggested' && item?.suggestions?.[0]) || null;
 
 /** Body of POST /invoice_tax_items/{id}/confirm. */
-export const confirmBody = ({ productId = 0, createProduct = false, received = false }) => ({
-  ...(createProduct ? { createProduct: true } : { product: productId }),
-  ...(received ? { received: true } : {}),
-});
+export const confirmBody = ({ productId = 0, createProduct = false, received = false, supply = false }) => (supply
+  ? { supply: true }
+  : {
+    ...(createProduct ? { createProduct: true } : { product: productId }),
+    ...(received ? { received: true } : {}),
+  });
+
+/** Linked to a product or marked as a company supply: nothing left to reconcile. */
+export const isResolved = item => item?.matchStatus === 'confirmed' || item?.matchStatus === 'supply';
 
 /** "Received" closes the order (stock in) only when this confirmation is the last one of the NF-e. */
 export const isLastOpenItem = (items, item) =>
-  item?.matchStatus !== 'confirmed' && items.filter(row => row.matchStatus !== 'confirmed').length === 1;
+  !isResolved(item) && items.filter(row => !isResolved(row)).length === 1;
