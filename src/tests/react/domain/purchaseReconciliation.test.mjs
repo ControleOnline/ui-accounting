@@ -41,6 +41,15 @@ test('confirmation body and the last open item', () => {
   assert.equal(suggestedProduct({ matchStatus: 'pending', suggestions: [] }), null);
 });
 
+test('a supply item is reconciled without a product', () => {
+  assert.deepEqual(confirmBody({ supply: true, received: true }), { supply: true });
+  const rows = [item(1, 'supply'), item(1, 'pending')];
+  assert.equal(isLastOpenItem(rows, rows[1]), true);
+  assert.equal(isLastOpenItem(rows, rows[0]), false);
+  assert.deepEqual(progressOf({ reconciliation: { total: 2, confirmed: 1, supply: 1, status: 'confirmed' } }),
+    { total: 2, confirmed: 2, open: 0, status: 'confirmed' });
+});
+
 test('values and texts are readable without translation rows', () => {
   assert.equal(formatMoney('1234.5'), 'R$ 1.234,50');
   assert.equal(formatMoney(null), '—');
